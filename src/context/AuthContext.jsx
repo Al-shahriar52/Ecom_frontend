@@ -2,6 +2,7 @@
 import React, { createContext, useState, useEffect, useRef } from 'react';
 import axiosInstance from '../api/AxiosInstance';
 import { toast } from 'react-hot-toast';
+import { isCrawler } from '../utils/isCrawler';
 
 export const AuthContext = createContext();
 
@@ -31,7 +32,11 @@ export const AuthProvider = ({ children }) => {
                 // session + cookie already exist, so there's no longer a
                 // race between "create guest" and "add item".
                 localStorage.removeItem('user');
-                await loginAsGuest();
+                // SEO/performance: a crawler never shops, so do not create a guest account
+                // (a database row + extra requests) for every page Googlebot renders.
+                if (!isCrawler()) {
+                    await loginAsGuest();
+                }
             } finally {
                 setLoading(false);
             }

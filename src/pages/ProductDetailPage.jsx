@@ -249,7 +249,10 @@ const ProductDetailPage = () => {
         })
     };
 
-    const categoryName = product.category?.name || "Shop";
+    // The product API returns the category as a plain string in `categoryNames`.
+    // Reading product.category?.name always fell back to "Shop", so every breadcrumb in the
+    // structured data pointed to /category/shop - a URL that does not exist.
+    const categoryName = product.categoryNames || product.category?.name || "Shop";
     const categorySlug = product.category?.slug || slugify(categoryName);
 
     const breadcrumbSchema = {
@@ -266,7 +269,7 @@ const ProductDetailPage = () => {
                 "@type": "ListItem",
                 "position": 2,
                 "name": categoryName,
-                "item": `https://beautyhaat.com/category/${categorySlug}`
+                "item": categoryName === "Shop" ? "https://beautyhaat.com/shop" : `https://beautyhaat.com/category/${categorySlug}`
             },
             {
                 "@type": "ListItem",
