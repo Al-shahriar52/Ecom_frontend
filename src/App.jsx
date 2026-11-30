@@ -193,6 +193,7 @@ function App() {
                                         <Route path="/shop" element={<Shop />} />
                                         {/* Google had indexed/guessed /products; send it to the real listing page */}
                                         <Route path="/products" element={<Navigate to="/shop" replace />} />
+                                        <Route path="/register" element={<Navigate to="/login" replace />} />
                                         <Route path="/contact" element={<Contact />} />
                                         <Route path="/shipping-delivery" element={<Shipping />} />
                                         <Route path="/refund-policy" element={<RefundPolicy />} />
