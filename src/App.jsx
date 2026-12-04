@@ -18,6 +18,7 @@ import RefundPolicy from './pages/RefundPolicy';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Shop from './pages/ShopPage';
 import AboutUs from './pages/AboutUs';
+import FaqPage from './pages/FaqPage';
 import Brands from './pages/Brands';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import ConcernPage from './pages/ConcernPage';
@@ -199,6 +200,7 @@ function App() {
                                         <Route path="/refund-policy" element={<RefundPolicy />} />
                                         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                                         <Route path="/about" element={<AboutUs />} />
+                                        <Route path="/faq" element={<FaqPage />} />
                                         <Route path="/brands" element={<Brands />} />
                                         <Route path="/concern/:slug" element={<ConcernPage />} />
                                         <Route path="/cart" element={<Cart />} />

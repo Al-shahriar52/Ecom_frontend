@@ -47,6 +47,7 @@ const Footer = () => {
                         <li><Link to="/refund-policy">Refund Policy</Link></li>
                         <li><Link to="/privacy-policy">Privacy Policy</Link></li>
                         <li><Link to="/contact">Contact</Link></li>
+                        <li><Link to="/faq">FAQ</Link></li>
                     </ul>
                 </div>
 

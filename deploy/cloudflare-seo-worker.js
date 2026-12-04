@@ -25,8 +25,9 @@
  *   3. Check: open a product URL, "View page source" must now show the product name in <title>
  *      and an <h1>. Then run "Test live URL" in Search Console.
  *
- * Tags are marked data-rh="true", the marker react-helmet-async uses, so once React loads it
- * removes these and renders its own identical ones: no duplicates.
+ * The tags are marked data-rh="true". With React 19 / react-helmet-async v3 nothing removes them
+ * automatically, so ProductDetailPage.jsx deletes every [data-rh="true"] element as soon as it
+ * has rendered its own identical tags: no duplicates in the final page.
  */
 
 const SITE = 'https://beautyhaat.com';

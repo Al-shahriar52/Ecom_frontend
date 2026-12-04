@@ -82,6 +82,16 @@ const ProductDetailPage = () => {
         }
     }, [product]);
 
+    // The Cloudflare worker (deploy/cloudflare-seo-worker.js) puts the product's SEO tags into the
+    // very first HTML Google receives, marked data-rh="true". On React 19, react-helmet-async v3
+    // does not replace those, it only adds its own. Once this page has rendered its own identical
+    // tags (the effect runs after React has put them in <head>), remove the worker's copies so
+    // the page does not end up with two titles / descriptions / canonicals / Product JSON-LD.
+    useEffect(() => {
+        if (!product) return;
+        document.querySelectorAll('[data-rh="true"]').forEach((el) => el.remove());
+    }, [product]);
+
     /* ================= SKELETON LOADER STATE ================= */
     if (loading) {
         return (
