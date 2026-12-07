@@ -33,6 +33,38 @@ const SITE = 'https://beautyhaat.com';
 const API = 'https://api.beautyhaat.com';
 const API_TIMEOUT_MS = 4000;
 
+// Must match src/pages/ProductDetailPage.jsx (and the Shipping & Delivery / Return & Refund pages).
+const MERCHANT_RETURN_POLICY = {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'BD',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 3,
+    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/FreeReturn',
+    merchantReturnLink: SITE + '/refund-policy',
+};
+
+const SHIPPING_DETAILS = [
+    {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '79', currency: 'BDT' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD', addressRegion: 'Dhaka' },
+        deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+        },
+    },
+    {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '119', currency: 'BDT' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD' },
+        deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
+        },
+    },
+];
+
 export default {
     async fetch(request) {
         const url = new URL(request.url);
@@ -145,6 +177,8 @@ function renderProductHtml(html, product, urlSlug) {
             price: price !== undefined && price !== null ? String(price) : undefined,
             availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
+            hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+            shippingDetails: SHIPPING_DETAILS,
         },
         aggregateRating: Number(product.rating) > 0 && Number(product.numReviews) > 0
             ? { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.numReviews }

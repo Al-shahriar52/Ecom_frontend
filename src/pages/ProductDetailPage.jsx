@@ -13,6 +13,42 @@ import ProductCarouselSection from '../components/productDetails/ProductCarousel
 import { WishlistContext } from '../context/WishlistContext';
 import { slugify } from '../utils/slugify';
 
+// Structured data for Google Merchant listings. These values MUST match what the site tells customers:
+//   - Shipping & Delivery page: 79 BDT inside Dhaka (1-2 days), 119 BDT outside Dhaka (3-5 days)
+//   - Return & Refund Policy page: complaints for damaged/defective/wrong items within 3 days of receipt,
+//     courier pickup arranged by BeautyHaat, no change-of-mind returns.
+// If a policy changes, update it here AND in deploy/cloudflare-seo-worker.js (which has a copy).
+const MERCHANT_RETURN_POLICY = {
+    "@type": "MerchantReturnPolicy",
+    "applicableCountry": "BD",
+    "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+    "merchantReturnDays": 3,
+    "returnMethod": "https://schema.org/ReturnByMail",
+    "returnFees": "https://schema.org/FreeReturn",
+    "merchantReturnLink": "https://beautyhaat.com/refund-policy"
+};
+
+const SHIPPING_DETAILS = [
+    {
+        "@type": "OfferShippingDetails",
+        "shippingRate": { "@type": "MonetaryAmount", "value": "79", "currency": "BDT" },
+        "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "BD", "addressRegion": "Dhaka" },
+        "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" }
+        }
+    },
+    {
+        "@type": "OfferShippingDetails",
+        "shippingRate": { "@type": "MonetaryAmount", "value": "119", "currency": "BDT" },
+        "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "BD" },
+        "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "transitTime": { "@type": "QuantitativeValue", "minValue": 3, "maxValue": 5, "unitCode": "DAY" }
+        }
+    }
+];
+
 const ProductDetailPage = () => {
     const { slug } = useParams();
     const [product, setProduct] = useState(null);
@@ -204,41 +240,8 @@ const ProductDetailPage = () => {
             "price": product.discountedPrice || product.originalPrice,
             "itemCondition": "https://schema.org/NewCondition",
             "availability": product.quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-            "hasMerchantReturnPolicy": {
-                "@type": "MerchantReturnPolicy",
-                "applicableCountry": "BD",
-                "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-                "merchantReturnDays": 7,
-                "returnMethod": "https://schema.org/ReturnByMail",
-                "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility"
-            },
-            "shippingDetails": {
-                "@type": "OfferShippingDetails",
-                "shippingRate": {
-                    "@type": "MonetaryAmount",
-                    "value": "60",
-                    "currency": "BDT"
-                },
-                "shippingDestination": {
-                    "@type": "DefinedRegion",
-                    "addressCountry": "BD"
-                },
-                "deliveryTime": {
-                    "@type": "ShippingDeliveryTime",
-                    "handlingTime": {
-                        "@type": "QuantitativeValue",
-                        "minValue": 0,
-                        "maxValue": 1,
-                        "unitCode": "d"
-                    },
-                    "transitTime": {
-                        "@type": "QuantitativeValue",
-                        "minValue": 2,
-                        "maxValue": 5,
-                        "unitCode": "d"
-                    }
-                }
-            }
+            "hasMerchantReturnPolicy": MERCHANT_RETURN_POLICY,
+            "shippingDetails": SHIPPING_DETAILS
         },
         ...(product.rating > 0 && product.numReviews > 0 && {
             "aggregateRating": {
