@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import './ProductInfo.css';
 import ProductOffers from './ProductOffers';
+import { slugify } from '../../utils/slugify';
 
 const ProductInfo = ({ product, isWishlisted, onWishlistToggle }) => {
     const { addToCart } = useContext(CartContext);
@@ -111,7 +112,9 @@ const ProductInfo = ({ product, isWishlisted, onWishlistToggle }) => {
                 <div className="pdp-detail-item">
                     <span className="pdp-detail-label">Brand:</span>
                     <span className="pdp-detail-value">
-                        <Link to={`/brand/${product.brandName?.toLowerCase()}`}>{product.brandName}</Link>
+                        {/* Must use slugify(): "Beauty of Joseon" -> beauty-of-joseon. A plain toLowerCase() produced
+                            /brand/beauty%20of%20joseon, which matches no brand, so the page was "not found" + noindex. */}
+                        <Link to={`/brand/${slugify(product.brandName || '')}`}>{product.brandName}</Link>
                     </span>
                 </div>
             </div>
