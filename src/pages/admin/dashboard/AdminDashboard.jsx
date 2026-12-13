@@ -35,32 +35,32 @@ const greeting = () => {
 };
 
 const Skeleton = () => (
-    <div className="ad-skel">
-        <div className="ad-grid4">{[...Array(4)].map((_, i) => <div key={i} className="ad-card sk" style={{ height: 118 }} />)}</div>
-        <div className="ad-grid-main"><div className="ad-card sk" style={{ height: 340 }} /><div className="ad-card sk" style={{ height: 340 }} /></div>
+    <div className="bhd-skel">
+        <div className="bhd-grid4">{[...Array(4)].map((_, i) => <div key={i} className="bhd-card sk" style={{ height: 118 }} />)}</div>
+        <div className="bhd-grid-main"><div className="bhd-card sk" style={{ height: 340 }} /><div className="bhd-card sk" style={{ height: 340 }} /></div>
     </div>
 );
 
 function Kpi({ icon, tone, label, value, delta, spark, sub, to }) {
     const body = (
         <>
-            <div className="ad-kpi-top">
-                <span className={`ad-kpi-ico ${tone}`}><Icon name={icon} size={18} /></span>
-                <span className="ad-kpi-label">{label}</span>
+            <div className="bhd-kpi-top">
+                <span className={`bhd-kpi-ico ${tone}`}><Icon name={icon} size={18} /></span>
+                <span className="bhd-kpi-label">{label}</span>
             </div>
-            <div className="ad-kpi-val">{value}</div>
-            <div className="ad-kpi-foot">
-                <div>{delta}{sub && <span className="ad-sub">{sub}</span>}</div>
+            <div className="bhd-kpi-val">{value}</div>
+            <div className="bhd-kpi-foot">
+                <div>{delta}{sub && <span className="bhd-sub">{sub}</span>}</div>
                 {spark}
             </div>
         </>
     );
-    return to ? <Link to={to} className="ad-card ad-kpi link">{body}</Link> : <div className="ad-card ad-kpi">{body}</div>;
+    return to ? <Link to={to} className="bhd-card bhd-kpi link">{body}</Link> : <div className="bhd-card bhd-kpi">{body}</div>;
 }
 
 const Card = ({ title, action, children, className = '' }) => (
-    <section className={`ad-card ${className}`}>
-        <header className="ad-card-h"><h3>{title}</h3>{action}</header>
+    <section className={`bhd-card ${className}`}>
+        <header className="bhd-card-h"><h3>{title}</h3>{action}</header>
         {children}
     </section>
 );
@@ -135,11 +135,11 @@ export default function AdminDashboard() {
         if (inv.lowStock > 0) attention.push({ tone: 'amber', icon: 'box', text: `${num(inv.lowStock)} running low (under 5)`, to: '/admin/products' });
     }
 
-    if (loading && !data) return <div className="ad"><Skeleton /></div>;
+    if (loading && !data) return <div className="bhd"><Skeleton /></div>;
     if (error && !data) {
         return (
-            <div className="ad"><div className="ad-card ad-empty"><Icon name="alert" size={28} /><b>{error}</b>
-                <button type="button" className="ad-btn" onClick={() => load(false)}>Try again</button></div></div>
+            <div className="bhd"><div className="bhd-card bhd-empty"><Icon name="alert" size={28} /><b>{error}</b>
+                <button type="button" className="bhd-btn" onClick={() => load(false)}>Try again</button></div></div>
         );
     }
     if (!data) return null;
@@ -153,34 +153,34 @@ export default function AdminDashboard() {
     const courier = data.courier || {};
 
     return (
-        <div className="ad">
+        <div className="bhd">
             {/* ---------- header ---------- */}
-            <div className="ad-head">
+            <div className="bhd-head">
                 <div>
-                    <h1>{greeting()}{firstName ? `, ${firstName}` : ''} <span className="ad-wave" aria-hidden="true">&#128075;</span></h1>
-                    <p>{today}{roleLabel && <span className="ad-role">{roleLabel}</span>}</p>
+                    <h1>{greeting()}{firstName ? `, ${firstName}` : ''} <span className="bhd-wave" aria-hidden="true">&#128075;</span></h1>
+                    <p>{today}{roleLabel && <span className="bhd-role">{roleLabel}</span>}</p>
                 </div>
-                <div className="ad-head-r">
+                <div className="bhd-head-r">
                     {(has('sales') || has('orders')) && (
-                        <div className="ad-seg" role="tablist" aria-label="Date range">
+                        <div className="bhd-seg" role="tablist" aria-label="Date range">
                             {RANGES.map((r) => <button key={r.d} type="button" role="tab" aria-selected={days === r.d} className={days === r.d ? 'on' : ''} onClick={() => setDays(r.d)}>{r.label}</button>)}
                         </div>
                     )}
-                    <button type="button" className="ad-btn ghost" onClick={() => load(false)} aria-label="Refresh"><Icon name="refresh" size={16} /><span>Refresh</span></button>
+                    <button type="button" className="bhd-btn ghost" onClick={() => load(false)} aria-label="Refresh"><Icon name="refresh" size={16} /><span>Refresh</span></button>
                 </div>
             </div>
 
             {/* ---------- quick actions ---------- */}
             {quick.length > 0 && (
-                <div className="ad-quick">
+                <div className="bhd-quick">
                     {quick.map((q, i) => (
-                        <Link key={q.to + q.label} to={q.to} className={`ad-chip ${i === 0 ? 'primary' : ''}`}>{i === 0 && <Icon name="plus" size={15} />}{q.label}</Link>
+                        <Link key={q.to + q.label} to={q.to} className={`bhd-chip ${i === 0 ? 'primary' : ''}`}>{i === 0 && <Icon name="plus" size={15} />}{q.label}</Link>
                     ))}
                 </div>
             )}
 
             {data.sections.length === 0 && (
-                <div className="ad-card ad-empty">
+                <div className="bhd-card bhd-empty">
                     <Icon name="check" size={28} />
                     <b>Welcome to the admin panel</b>
                     <span>Use the menu on the left. Ask an administrator in Roles &amp; Permissions if you need to see sales, stock or customers here.</span>
@@ -189,16 +189,16 @@ export default function AdminDashboard() {
 
             {/* ---------- needs attention ---------- */}
             {attention.length > 0 && (
-                <div className="ad-attn">
+                <div className="bhd-attn">
                     {attention.map((a, i) => (
-                        <Link key={i} to={a.to} className={`ad-attn-i ${a.tone}`}><Icon name={a.icon} size={16} /><span>{a.text}</span><Icon name="chevron" size={15} /></Link>
+                        <Link key={i} to={a.to} className={`bhd-attn-i ${a.tone}`}><Icon name={a.icon} size={16} /><span>{a.text}</span><Icon name="chevron" size={15} /></Link>
                     ))}
                 </div>
             )}
 
             {/* ---------- KPIs ---------- */}
             {has('sales') && (
-                <div className="ad-grid4">
+                <div className="bhd-grid4">
                     <Kpi icon="wallet" tone="indigo" label="Today's sales" value={money(sales.today.sales)}
                          delta={<Delta cur={sales.today.sales} prev={sales.yesterday.sales} />} spark={<Sparkline values={last14('sales')} color="#4f46e5" />} />
                     <Kpi icon="bag" tone="pink" label="Today's orders" value={num(sales.today.orders)}
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
                          sub={`${num(sales.month.orders)} orders`} />
                     {has('orders') ? (
                         <Kpi icon="clock" tone="amber" label="Pending orders" value={num(data.pipeline?.PENDING || 0)}
-                             delta={<span className={`ad-delta ${data.stalePending > 0 ? 'down' : 'flat'}`}>{data.stalePending > 0 ? `${num(data.stalePending)} over 24 h` : 'All on time'}</span>}
+                             delta={<span className={`bhd-delta ${data.stalePending > 0 ? 'down' : 'flat'}`}>{data.stalePending > 0 ? `${num(data.stalePending)} over 24 h` : 'All on time'}</span>}
                              sub={`${num(openTotal)} open in total`} to="/admin/orders" />
                     ) : (
                         <Kpi icon="wallet" tone="amber" label={`Average order (${days}d)`} value={money(sales.range.avgOrder)} sub={`${num(sales.range.orders)} orders`} />
@@ -219,13 +219,13 @@ export default function AdminDashboard() {
 
             {/* ---------- chart + pipeline ---------- */}
             {has('sales') && (
-                <div className="ad-grid-main">
+                <div className="bhd-grid-main">
                     <Card title={`Sales, last ${days} days`}
-                          action={<div className="ad-seg sm">
+                          action={<div className="bhd-seg sm">
                               <button type="button" className={metric === 'sales' ? 'on' : ''} onClick={() => setMetric('sales')}>Sales</button>
                               <button type="button" className={metric === 'orders' ? 'on' : ''} onClick={() => setMetric('orders')}>Orders</button>
                           </div>}>
-                        <div className="ad-summary">
+                        <div className="bhd-summary">
                             <div><small>Total sales</small><b>{money(sales.range.sales)}</b></div>
                             <div><small>Orders</small><b>{num(sales.range.orders)}</b></div>
                             <div><small>Average order</small><b>{money(sales.range.avgOrder)}</b></div>
@@ -237,10 +237,10 @@ export default function AdminDashboard() {
                                    extraLabel={metric === 'sales' ? (v) => `${num(v)} orders` : (v) => money(v)} />
                     </Card>
 
-                    <div className="ad-stack">
+                    <div className="bhd-stack">
                         {has('orders') && (
-                            <Card title="Order pipeline" action={<Link to="/admin/orders" className="ad-link">Open orders</Link>}>
-                                <ul className="ad-pipe">
+                            <Card title="Order pipeline" action={<Link to="/admin/orders" className="bhd-link">Open orders</Link>}>
+                                <ul className="bhd-pipe">
                                     {open.map((k) => {
                                         const c = data.pipeline?.[k] || 0;
                                         return (
@@ -253,7 +253,7 @@ export default function AdminDashboard() {
                                         );
                                     })}
                                 </ul>
-                                <div className="ad-pipe-foot">
+                                <div className="bhd-pipe-foot">
                                     <span><i style={{ background: STATUS_META.DELIVERED.color }} />{num(sales.range.delivered)} delivered</span>
                                     <span><i style={{ background: STATUS_META.CANCELLED.color }} />{num(sales.range.cancelled)} cancelled</span>
                                     <span><i style={{ background: STATUS_META.RETURNED.color }} />{num(sales.range.returned)} returned</span>
@@ -261,8 +261,8 @@ export default function AdminDashboard() {
                             </Card>
                         )}
                         <Card title="Payment methods">
-                            {payTotal === 0 ? <div className="ad-none">No orders in this period</div> : (
-                                <div className="ad-pay">
+                            {payTotal === 0 ? <div className="bhd-none">No orders in this period</div> : (
+                                <div className="bhd-pay">
                                     <Donut slices={pay} size={128} thickness={18} center={<><b>{num(payTotal)}</b><small>orders</small></>} />
                                     <ul>
                                         {pay.map((p) => (
@@ -278,22 +278,22 @@ export default function AdminDashboard() {
 
             {/* ---------- recent orders + top products ---------- */}
             {has('orders') && (
-                <div className="ad-grid-main">
-                    <Card title="Recent orders" action={<Link to="/admin/orders" className="ad-link">View all</Link>}>
-                        {data.recentOrders.length === 0 ? <div className="ad-none">No orders yet</div> : (
-                            <div className="ad-table-wrap">
-                                <table className="ad-table">
+                <div className="bhd-grid-main">
+                    <Card title="Recent orders" action={<Link to="/admin/orders" className="bhd-link">View all</Link>}>
+                        {data.recentOrders.length === 0 ? <div className="bhd-none">No orders yet</div> : (
+                            <div className="bhd-table-wrap">
+                                <table className="bhd-table">
                                     <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>When</th></tr></thead>
                                     <tbody>
                                         {data.recentOrders.map((o) => {
                                             const st = STATUS_META[o.status] || { label: o.status, color: '#94a3b8' };
                                             return (
                                                 <tr key={o.id}>
-                                                    <td><Link to={`/admin/orders/${o.id}`} className="ad-oid">#{o.id}</Link></td>
+                                                    <td><Link to={`/admin/orders/${o.id}`} className="bhd-oid">#{o.id}</Link></td>
                                                     <td className="nm" title={o.name}>{o.name || '-'}{o.city && <small>{o.city}</small>}</td>
                                                     <td className="mo">{money(o.total)}</td>
                                                     <td>{(PAY_META[o.payment] || PAY_META.OTHER).label}{o.paid === 'PAID' && <em className="paid">Paid</em>}</td>
-                                                    <td><span className="ad-pill" style={{ color: st.color, background: `${st.color}1a` }}>{st.label}</span></td>
+                                                    <td><span className="bhd-pill" style={{ color: st.color, background: `${st.color}1a` }}>{st.label}</span></td>
                                                     <td className="tm">{timeAgo(o.createdAt)}</td>
                                                 </tr>
                                             );
@@ -304,9 +304,9 @@ export default function AdminDashboard() {
                         )}
                     </Card>
 
-                    <Card title={`Best sellers, ${days} days`} action={has('inventory') ? <Link to="/admin/products" className="ad-link">Products</Link> : null}>
-                        {data.topProducts.length === 0 ? <div className="ad-none">No sales in this period</div> : (
-                            <ol className="ad-top">
+                    <Card title={`Best sellers, ${days} days`} action={has('inventory') ? <Link to="/admin/products" className="bhd-link">Products</Link> : null}>
+                        {data.topProducts.length === 0 ? <div className="bhd-none">No sales in this period</div> : (
+                            <ol className="bhd-top">
                                 {data.topProducts.map((p, i) => (
                                     <li key={p.id}>
                                         <span className="rk">{i + 1}</span>
@@ -326,17 +326,17 @@ export default function AdminDashboard() {
 
             {/* ---------- inventory / customers / money / courier ---------- */}
             {(has('inventory') || has('customers') || has('finance') || has('courier')) && (
-                <div className="ad-grid3">
+                <div className="bhd-grid3">
                     {has('inventory') && (
-                        <Card title="Stock alerts" action={<Link to="/admin/products" className="ad-link">Manage</Link>}>
-                            <div className="ad-mini">
+                        <Card title="Stock alerts" action={<Link to="/admin/products" className="bhd-link">Manage</Link>}>
+                            <div className="bhd-mini">
                                 <div><b>{num(data.inventory.published)}</b><small>Live products</small></div>
                                 <div className={data.inventory.outOfStock ? 'bad' : ''}><b>{num(data.inventory.outOfStock)}</b><small>Out of stock</small></div>
                                 <div className={data.inventory.lowStock ? 'warn' : ''}><b>{num(data.inventory.lowStock)}</b><small>Low stock</small></div>
                                 <div><b>{num(data.inventory.drafts)}</b><small>Drafts</small></div>
                             </div>
-                            {data.inventory.lowStockList.length === 0 ? <div className="ad-none">Every product is well stocked</div> : (
-                                <ul className="ad-low">
+                            {data.inventory.lowStockList.length === 0 ? <div className="bhd-none">Every product is well stocked</div> : (
+                                <ul className="bhd-low">
                                     {data.inventory.lowStockList.map((p) => (
                                         <li key={p.id}>
                                             <Link to={`/admin/products/edit/${p.id}`} title={p.name}>{p.name}</Link>
@@ -348,23 +348,23 @@ export default function AdminDashboard() {
                         </Card>
                     )}
 
-                    <div className="ad-stack">
+                    <div className="bhd-stack">
                         {has('finance') && (
-                            <Card title="This month's money" action={<Link to="/admin/accounting" className="ad-link">Accounting</Link>}>
-                                <div className="ad-money">
+                            <Card title="This month's money" action={<Link to="/admin/accounting" className="bhd-link">Accounting</Link>}>
+                                <div className="bhd-money">
                                     <div><small>Sales</small><b>{money(fin.monthSales)}</b></div>
                                     <div><small>Expenses</small><b>{money(fin.monthExpenses)}</b></div>
                                     <div className={fin.monthNet < 0 ? 'neg' : 'pos'}><small>Left after expenses</small><b>{fin.monthNet < 0 ? '-' : ''}{money(Math.abs(fin.monthNet))}</b></div>
                                 </div>
-                                <div className="ad-split" title="Share of sales spent on expenses">
+                                <div className="bhd-split" title="Share of sales spent on expenses">
                                     <i style={{ width: `${fin.monthSales > 0 ? Math.min(100, (fin.monthExpenses / fin.monthSales) * 100) : 0}%` }} />
                                 </div>
-                                <p className="ad-note">Expenses are {fin.monthSales > 0 ? Math.round((fin.monthExpenses / fin.monthSales) * 100) : 0}% of this month's sales. Sales exclude cancelled and returned orders.</p>
+                                <p className="bhd-note">Expenses are {fin.monthSales > 0 ? Math.round((fin.monthExpenses / fin.monthSales) * 100) : 0}% of this month's sales. Sales exclude cancelled and returned orders.</p>
                             </Card>
                         )}
                         {has('customers') && (
-                            <Card title="Customers" action={<Link to="/admin/users" className="ad-link">Users</Link>}>
-                                <div className="ad-mini three">
+                            <Card title="Customers" action={<Link to="/admin/users" className="bhd-link">Users</Link>}>
+                                <div className="bhd-mini three">
                                     <div><b>{num(data.customers.total)}</b><small>Total</small></div>
                                     <div><b>{num(data.customers.newInRange)}</b><small>New, {days}d</small></div>
                                     <div><b>{num(data.customers.newToday)}</b><small>New today</small></div>
@@ -374,9 +374,9 @@ export default function AdminDashboard() {
                     </div>
 
                     {has('courier') && (
-                        <Card title="Deliveries" action={<Link to="/admin/courier/pickups" className="ad-link">Courier</Link>}>
-                            {Object.keys(courier).length === 0 ? <div className="ad-none">No shipments yet</div> : (
-                                <ul className="ad-ship">
+                        <Card title="Deliveries" action={<Link to="/admin/courier/pickups" className="bhd-link">Courier</Link>}>
+                            {Object.keys(courier).length === 0 ? <div className="bhd-none">No shipments yet</div> : (
+                                <ul className="bhd-ship">
                                     {Object.entries(DELIVERY_META).map(([k, label]) => (
                                         <li key={k}>
                                             <span className="ic"><Icon name="truck" size={15} /></span><span className="nm">{label}</span><b>{num(courier[k] || 0)}</b>
@@ -389,7 +389,7 @@ export default function AdminDashboard() {
                 </div>
             )}
 
-            <p className="ad-foot">Updated {timeAgo(data.generatedAt) || 'just now'}. Numbers refresh every minute. Amounts are in taka (৳).</p>
+            <p className="bhd-foot">Updated {timeAgo(data.generatedAt) || 'just now'}. Numbers refresh every minute. Amounts are in taka (৳).</p>
         </div>
     );
 }

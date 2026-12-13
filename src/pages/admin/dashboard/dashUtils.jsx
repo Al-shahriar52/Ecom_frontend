@@ -53,7 +53,7 @@ const ICONS = {
 export function Icon({ name, size = 18 }) {
     const parts = ICONS[name] || [];
     return (
-        <svg className="ad-ico" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="bhd-ico" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
             {parts.map((p, i) => {
                 if (p[0] === 'path') return <path key={i} d={p[1]} />;
                 if (p[0] === 'circle') return <circle key={i} cx={p[1]} cy={p[2]} r={p[3]} />;
@@ -112,7 +112,7 @@ export function AreaChart({ data, height = 260, color = '#4f46e5', format = mone
     };
 
     return (
-        <div ref={ref} className="ad-chart" style={{ height }}>
+        <div ref={ref} className="bhd-chart" style={{ height }}>
             <svg width={width} height={height} onMouseMove={onMove} onTouchMove={onMove} onMouseLeave={() => setHover(null)} onTouchEnd={() => setHover(null)}>
                 <defs>
                     <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
@@ -124,25 +124,25 @@ export function AreaChart({ data, height = 260, color = '#4f46e5', format = mone
                     const v = (niceMax / 4) * g;
                     return (
                         <g key={g}>
-                            <line x1={pad.l} x2={width - pad.r} y1={y(v)} y2={y(v)} className="ad-grid" />
-                            <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="ad-axis">{compact(v)}</text>
+                            <line x1={pad.l} x2={width - pad.r} y1={y(v)} y2={y(v)} className="bhd-grid" />
+                            <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="bhd-axis">{compact(v)}</text>
                         </g>
                     );
                 })}
                 {data.map((d, i) => (i % tickEvery === 0 || i === data.length - 1) && (
-                    <text key={i} x={x(i)} y={height - 6} textAnchor="middle" className="ad-axis">{d.label}</text>
+                    <text key={i} x={x(i)} y={height - 6} textAnchor="middle" className="bhd-axis">{d.label}</text>
                 ))}
                 {area && <path d={area} fill={`url(#${gid})`} />}
                 {line && <path d={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
                 {hover !== null && pts[hover] && (
                     <g>
-                        <line x1={pts[hover][0]} x2={pts[hover][0]} y1={pad.t} y2={pad.t + ih} className="ad-cross" />
+                        <line x1={pts[hover][0]} x2={pts[hover][0]} y1={pad.t} y2={pad.t + ih} className="bhd-cross" />
                         <circle cx={pts[hover][0]} cy={pts[hover][1]} r="5" fill="#fff" stroke={color} strokeWidth="2.5" />
                     </g>
                 )}
             </svg>
             {hover !== null && data[hover] && (
-                <div className="ad-tip" style={{ left: Math.min(Math.max(pts[hover][0], 70), width - 70), top: Math.max(pts[hover][1] - 12, 8) }}>
+                <div className="bhd-tip" style={{ left: Math.min(Math.max(pts[hover][0], 70), width - 70), top: Math.max(pts[hover][1] - 12, 8) }}>
                     <b>{data[hover].label}</b>
                     <span>{format(data[hover].value)}</span>
                     {extraLabel && data[hover].extra !== undefined && <small>{extraLabel(data[hover].extra)}</small>}
@@ -171,7 +171,7 @@ export function Donut({ slices, size = 150, thickness = 20, center }) {
     const c = 2 * Math.PI * r;
     let offset = 0;
     return (
-        <div className="ad-donut" style={{ width: size, height: size }}>
+        <div className="bhd-donut" style={{ width: size, height: size }}>
             <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)' }}>
                 <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1f5f9" strokeWidth={thickness} />
                 {total > 0 && slices.map((s) => {
@@ -182,18 +182,18 @@ export function Donut({ slices, size = 150, thickness = 20, center }) {
                     return el;
                 })}
             </svg>
-            <div className="ad-donut-c">{center}</div>
+            <div className="bhd-donut-c">{center}</div>
         </div>
     );
 }
 
 export function Delta({ cur, prev, suffix = 'vs yesterday' }) {
     const p = pctChange(cur, prev);
-    if (p === null) return <span className="ad-delta new">New {suffix && <i>{suffix}</i>}</span>;
-    if (Math.abs(p) < 0.05) return <span className="ad-delta flat">0% {suffix && <i>{suffix}</i>}</span>;
+    if (p === null) return <span className="bhd-delta new">New {suffix && <i>{suffix}</i>}</span>;
+    if (Math.abs(p) < 0.05) return <span className="bhd-delta flat">0% {suffix && <i>{suffix}</i>}</span>;
     const up = p > 0;
     return (
-        <span className={`ad-delta ${up ? 'up' : 'down'}`}>
+        <span className={`bhd-delta ${up ? 'up' : 'down'}`}>
             <Icon name={up ? 'up' : 'down'} size={13} />{Math.abs(p).toFixed(1)}% {suffix && <i>{suffix}</i>}
         </span>
     );
