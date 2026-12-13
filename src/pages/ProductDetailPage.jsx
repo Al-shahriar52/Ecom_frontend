@@ -12,6 +12,7 @@ import SimilarProducts from '../components/productDetails/SimilarProducts';
 import ProductCarouselSection from '../components/productDetails/ProductCarouselSection';
 import { WishlistContext } from '../context/WishlistContext';
 import { slugify } from '../utils/slugify';
+import { readPreloadedProduct } from '../utils/preloadedProduct';
 
 // Structured data for Google Merchant listings. These values MUST match what the site tells customers:
 //   - Shipping & Delivery page: 79 BDT inside Dhaka (1-2 days), 119 BDT outside Dhaka (3-5 days)
@@ -51,8 +52,10 @@ const SHIPPING_DETAILS = [
 
 const ProductDetailPage = () => {
     const { slug } = useParams();
-    const [product, setProduct] = useState(null);
-    const [loading, setLoading] = useState(true);
+    // First render uses the product embedded by the Cloudflare worker (if any) so the page never
+    // shows a skeleton/error that looks identical for every product.
+    const [product, setProduct] = useState(() => readPreloadedProduct(slug));
+    const [loading, setLoading] = useState(() => !readPreloadedProduct(slug));
     const [error, setError] = useState(null);
     const [notFound, setNotFound] = useState(false);
     const [redirectSlug, setRedirectSlug] = useState(null);
@@ -62,9 +65,12 @@ const ProductDetailPage = () => {
 
     // 1. Fetch Product Details
     useEffect(() => {
+        // true on the first load of a product the worker already embedded in the HTML
+        const hasPreloaded = !!product && product.slug === slug;
+
         const fetchProductDetails = async () => {
             try {
-                setLoading(true);
+                if (!hasPreloaded) setLoading(true);
                 setError(null);
                 setNotFound(false);
                 setRedirectSlug(null);
@@ -90,12 +96,14 @@ const ProductDetailPage = () => {
                 }
             } catch (err) {
                 console.error(err);
-                setProduct(null);
                 if (err.response?.status === 404) {
+                    setProduct(null);
                     setNotFound(true);              // confirmed 404 only
-                } else {
+                } else if (!hasPreloaded) {
+                    setProduct(null);
                     setError('Failed to load product details.');   // temporary failure
                 }
+                // else: temporary failure but we already show the embedded product: keep it.
             } finally {
                 setLoading(false);
             }
