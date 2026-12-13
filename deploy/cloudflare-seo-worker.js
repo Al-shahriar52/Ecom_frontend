@@ -200,6 +200,9 @@ function renderProductHtml(html, product, urlSlug) {
         `<meta data-rh="true" name="twitter:description" content="${esc(description)}">`,
         image ? `<meta data-rh="true" name="twitter:image" content="${esc(image)}">` : '',
         `<script data-rh="true" type="application/ld+json">${jsonForHtml(schema)}</script>`,
+        // The product itself, for the app's first render (src/utils/preloadedProduct.js). No data-rh on
+        // purpose: it must survive until React has read it. It is the same JSON the API returns.
+        `<script id="__PRODUCT_DATA__" type="application/json">${jsonForHtml({ ...product, slug: product.slug || urlSlug })}</script>`,
     ].filter(Boolean).join('\n');
 
     const bodyParts = [
