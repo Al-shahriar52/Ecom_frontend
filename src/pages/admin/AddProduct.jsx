@@ -25,7 +25,6 @@ const AddProduct = () => {
         sku: '',
         size: '',
         color: '',
-        rating: '',
     });
     const [productImages, setProductImages] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
@@ -111,8 +110,6 @@ const AddProduct = () => {
             discountedPrice: parseFloat(productData.discountedPrice),
             quantity: parseInt(productData.quantity),
             sku: productData.sku,
-            rating: parseFloat(productData.rating) || 0,
-            numReviews: 0,
         };
 
         const formData = new FormData();
@@ -182,19 +179,6 @@ const AddProduct = () => {
                                     <div className="form-group">
                                         <label>SKU</label>
                                         <input type="text" name="sku" value={productData.sku} onChange={handleChange} placeholder="e.g., SKU-001" required />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Rating (out of 5)</label>
-                                        <input
-                                            type="number"
-                                            name="rating"
-                                            value={productData.rating}
-                                            onChange={handleChange}
-                                            placeholder="e.g., 4.5"
-                                            step="0.1"
-                                            min="0"
-                                            max="5"
-                                        />
                                     </div>
                                 </div>
                             </div>

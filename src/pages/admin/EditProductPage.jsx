@@ -24,7 +24,6 @@ const EditProductPage = () => {
         sku: '',
         size: '',
         color: '',
-        rating: '',
     });
 
     const [productImages, setProductImages] = useState([]);
@@ -87,7 +86,6 @@ const EditProductPage = () => {
                         sku: product.sku || '',
                         size: product.variations?.[0]?.size || '',
                         color: product.variations?.[0]?.color || '',
-                        rating: product.rating || '',
                     });
 
                     // 2. Map the array of image URLs to our previews
@@ -172,7 +170,6 @@ const EditProductPage = () => {
             discountedPrice: parseFloat(productData.discountedPrice) || 0,
             quantity: parseInt(productData.quantity) || 0,
             sku: productData.sku,
-            rating: parseFloat(productData.rating) || 0,
             retainedImageUrls: retainedUrls,
         };
 
@@ -268,10 +265,6 @@ const EditProductPage = () => {
                                     <div className="form-group">
                                         <label>SKU</label>
                                         <input type="text" name="sku" value={productData.sku} onChange={handleChange} placeholder="e.g., SKU-001" required />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Rating (out of 5)</label>
-                                        <input type="number" name="rating" value={productData.rating} onChange={handleChange} placeholder="e.g., 4.5" step="0.1" min="0" max="5" />
                                     </div>
                                 </div>
                             </div>
