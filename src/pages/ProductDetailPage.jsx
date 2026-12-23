@@ -29,6 +29,11 @@ const MERCHANT_RETURN_POLICY = {
     "merchantReturnLink": "https://beautyhaat.com/refund-policy"
 };
 
+// Delivery times match the Shipping & Delivery page: Dhaka 1-2 days in total, outside Dhaka 3-5 days in total
+// (handling 0-1 day + transit 1 day, or handling 0-1 day + transit 3-4 days). Keep the worker file in sync.
+// If your real dispatch time is different, change HANDLING_TIME and keep the totals matching the policy page.
+const HANDLING_TIME = { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" };
+
 const SHIPPING_DETAILS = [
     {
         "@type": "OfferShippingDetails",
@@ -36,7 +41,8 @@ const SHIPPING_DETAILS = [
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "BD", "addressRegion": "Dhaka" },
         "deliveryTime": {
             "@type": "ShippingDeliveryTime",
-            "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" }
+            "handlingTime": HANDLING_TIME,
+            "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 1, "unitCode": "DAY" }
         }
     },
     {
@@ -45,7 +51,8 @@ const SHIPPING_DETAILS = [
         "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "BD" },
         "deliveryTime": {
             "@type": "ShippingDeliveryTime",
-            "transitTime": { "@type": "QuantitativeValue", "minValue": 3, "maxValue": 5, "unitCode": "DAY" }
+            "handlingTime": HANDLING_TIME,
+            "transitTime": { "@type": "QuantitativeValue", "minValue": 3, "maxValue": 4, "unitCode": "DAY" }
         }
     }
 ];
