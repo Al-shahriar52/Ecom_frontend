@@ -12,7 +12,7 @@ export const DEFAULT_CONCERNS = [
     { id: 'd-aging', title: 'Anti-aging', subtitle: 'Smooth fine lines and firm up', keywords: 'anti aging, anti-aging, retinol, wrinkle, collagen', bgColor: '#efe3f3', textColor: '#5e2f73' },
 ];
 
-export const concernLink = (c) => {
-    const q = new URLSearchParams({ kw: c.keywords || c.title, t: c.title, d: c.subtitle || '' });
-    return `/concern/${slugify(c.title)}?${q.toString()}`;
-};
+// SEO: a clean URL (no "?kw=...&t=...&d=..."). robots.txt blocks every URL containing a "?", so the old
+// links could never be crawled and the real page /concern/<slug> was never linked from anywhere.
+// ConcernPage finds the keywords/title/description from the slug instead.
+export const concernLink = (c) => `/concern/${slugify(c.title)}`;
