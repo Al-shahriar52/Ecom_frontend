@@ -14,11 +14,36 @@ export default function ConcernPage() {
     const { slug } = useParams();
     const [sp] = useSearchParams();
     const known = DEFAULT_CONCERNS.find((c) => slugify(c.title) === slug);
-    const keywords = sp.get('kw') || (known && known.keywords) || '';
-    const title = sp.get('t') || (known && known.title) || 'Products';
-    const desc = sp.get('d') || (known && known.subtitle) || '';
-    const bg = known ? known.bgColor : '#f9e1e6';
-    const ink = known ? known.textColor : '#7a2e43';
+
+    // Concerns edited or added by the admin (Admin > Homepage) are looked up by slug, so the link to this
+    // page can be a clean URL. Old links that still carry ?kw=&t=&d= keep working as before.
+    const hasLegacyQuery = !!sp.get('kw');
+    const [adminConcern, setAdminConcern] = useState(null);
+    const [lookupDone, setLookupDone] = useState(false);
+    useEffect(() => {
+        if (hasLegacyQuery) return undefined;
+        let cancelled = false;
+        setAdminConcern(null);
+        setLookupDone(false);
+        axiosInstance.get('/api/v1/home/content')
+            .then((res) => {
+                if (cancelled) return;
+                const list = res.data?.data?.concerns || [];
+                setAdminConcern(list.find((c) => slugify(c.title) === slug) || null);
+                setLookupDone(true);   // only after a successful answer: a failed request must never look like "not found"
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [slug, hasLegacyQuery]);
+
+    const concern = adminConcern || known;
+    const keywords = sp.get('kw') || (concern && concern.keywords) || '';
+    const title = sp.get('t') || (concern && concern.title) || 'Products';
+    const desc = sp.get('d') || (concern && concern.subtitle) || '';
+    const bg = (concern && concern.bgColor) || '#f9e1e6';
+    const ink = (concern && concern.textColor) || '#7a2e43';
+    // A slug that is neither a default nor an admin-defined concern is a made-up URL: keep it out of Google.
+    const unknownConcern = !hasLegacyQuery && lookupDone && !concern;
 
     const [products, setProducts] = useState([]);
     const [page, setPage] = useState(0);
@@ -49,6 +74,7 @@ export default function ConcernPage() {
                 <title>{`${title} solutions | BeautyHaat`}</title>
                 <meta name="description" content={`Shop products for ${title.toLowerCase()} at BeautyHaat. Genuine products, delivered across Bangladesh.`} />
                 <link rel="canonical" href={`https://beautyhaat.com/concern/${slug}`} />
+                {unknownConcern && <meta name="robots" content="noindex, follow" />}
             </Helmet>
             <div className="hp-cp-head" style={{ background: `linear-gradient(120deg, ${bg}, #fff)`, color: ink }}>
                 <div className="hp-cp-in">

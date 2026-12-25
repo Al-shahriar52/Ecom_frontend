@@ -32,7 +32,14 @@
 
 const SITE = 'https://beautyhaat.com';
 const API = 'https://api.beautyhaat.com';
-const API_TIMEOUT_MS = 4000;
+const API_TIMEOUT_MS = 3000;
+const RETRY_TIMEOUT_MS = 3000;
+// Search-engine crawlers. If the API is unavailable they get a temporary 503 ("come back later")
+// instead of the generic, product-less page, which Google would otherwise file as a duplicate of the homepage.
+// If the API is down when a page is requested, the last successfully rendered copy of that product page is
+// served instead (best effort: Cloudflare's cache is per location, so it helps wherever the page was rendered before).
+const STALE_TTL_SECONDS = 7 * 24 * 3600;
+const BOT_PATTERN = /googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot|slurp/i;
 
 // Must match src/pages/ProductDetailPage.jsx (and the Shipping & Delivery / Return & Refund pages).
 const MERCHANT_RETURN_POLICY = {
@@ -45,6 +52,14 @@ const MERCHANT_RETURN_POLICY = {
     merchantReturnLink: SITE + '/refund-policy',
 };
 
+// Delivery times are the ones published on the Shipping & Delivery page:
+//   Dhaka 1-2 days in total, outside Dhaka 3-5 days in total.
+// Google wants them split into "handling" (order -> dispatched) and "transit" (dispatched -> delivered):
+//   handling 0-1 day + transit 1 day  = 1-2 days (Dhaka)
+//   handling 0-1 day + transit 3-4 days = 3-5 days (outside Dhaka)
+// If your real dispatch time is different, change HANDLING_TIME (and keep the totals matching the policy page).
+const HANDLING_TIME = { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' };
+
 const SHIPPING_DETAILS = [
     {
         '@type': 'OfferShippingDetails',
@@ -52,7 +67,8 @@ const SHIPPING_DETAILS = [
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD', addressRegion: 'Dhaka' },
         deliveryTime: {
             '@type': 'ShippingDeliveryTime',
-            transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+            handlingTime: HANDLING_TIME,
+            transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 1, unitCode: 'DAY' },
         },
     },
     {
@@ -61,13 +77,14 @@ const SHIPPING_DETAILS = [
         shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BD' },
         deliveryTime: {
             '@type': 'ShippingDeliveryTime',
-            transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 5, unitCode: 'DAY' },
+            handlingTime: HANDLING_TIME,
+            transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 4, unitCode: 'DAY' },
         },
     },
 ];
 
 export default {
-    async fetch(request) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const match = url.pathname.match(/^\/product\/([^/]+)\/?$/);
 
@@ -82,16 +99,22 @@ export default {
             return fetch(request);
         }
 
+        const isBot = BOT_PATTERN.test(request.headers.get('User-Agent') || '');
+
         // Old numeric URLs (/product/6): real 301 to the slug URL.
         if (/^\d+$/.test(slug)) {
             const legacy = await loadProduct(`/api/v1/product/detail/${slug}`);
             if (legacy.status === 200 && legacy.data && legacy.data.slug) {
-                return Response.redirect(`${SITE}/product/${encodeURIComponent(legacy.data.slug)}`, 301);
+                const redirect = new Response(null, {
+                    status: 301,
+                    headers: { Location: `${SITE}/product/${encodeURIComponent(legacy.data.slug)}` },
+                });
+                return finalize(redirect, 'legacy-301', legacy);
             }
             if (legacy.status === 404 || (legacy.status === 200 && !legacy.data)) {
-                return withStatus(await fetch(request), 404);
+                return finalize(withStatus(await fetch(request), 404), 'legacy-404', legacy);
             }
-            return fetch(request); // API unavailable: let the app handle it
+            return finalize(await fetch(request), 'legacy-' + legacy.reason, legacy); // API unavailable: let the app handle it
         }
 
         const [shell, result] = await Promise.all([
@@ -101,17 +124,26 @@ export default {
 
         const contentType = shell.headers.get('Content-Type') || '';
         if (!contentType.includes('text/html')) {
-            return shell;
+            return finalize(shell, 'shell-not-html', result);
         }
 
         // Product does not exist (or is a draft): real HTTP 404.
         if (result.status === 404 || (result.status === 200 && !result.data)) {
-            return withStatus(shell, 404);
+            await persist(ctx, deleteLastGood(slug)); // the product is gone: never serve an old copy of it
+            return finalize(withStatus(shell, 404), 'api-404', result);
         }
 
-        // API slow/down/blocked: never risk the page, return it as it is.
+        // API slow/down/blocked. People still get the normal app (it will load the product itself).
+        // Crawlers get a temporary 503 so Google retries later instead of storing a product-less page.
         if (result.status !== 200) {
-            return shell;
+            const stale = await readLastGood(slug);
+            if (stale) {
+                return finalize(stale, 'stale-copy(' + result.reason + ')', result);
+            }
+            if (isBot) {
+                return finalize(withStatus(shell, 503, { 'Retry-After': '300', 'Cache-Control': 'no-store' }), result.reason + '+bot-503', result);
+            }
+            return finalize(shell, result.reason, result);
         }
 
         const html = renderProductHtml(await shell.text(), result.data, slug);
@@ -120,32 +152,105 @@ export default {
         headers.set('Cache-Control', 'public, max-age=300');
         headers.delete('Content-Length');
         headers.delete('ETag');
-        return new Response(html, { status: 200, headers });
+        await persist(ctx, saveLastGood(slug, html));
+        return finalize(new Response(html, { status: 200, headers }), 'rendered', result);
     },
 };
 
-function withStatus(response, status) {
+// ---- last-good copy (Cloudflare Cache API) ----
+function lastGoodKey(slug) {
+    return new Request(`${SITE}/__seo-last-good__/product/${encodeURIComponent(slug)}`);
+}
+
+async function saveLastGood(slug, html) {
+    const copy = new Response(html, {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': `public, max-age=${STALE_TTL_SECONDS}` },
+    });
+    await caches.default.put(lastGoodKey(slug), copy);
+}
+
+async function readLastGood(slug) {
+    try {
+        const hit = await caches.default.match(lastGoodKey(slug));
+        if (!hit) return null;
+        return new Response(hit.body, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
+        });
+    } catch (e) {
+        return null;
+    }
+}
+
+async function deleteLastGood(slug) {
+    await caches.default.delete(lastGoodKey(slug));
+}
+
+// Runs a cache task without ever breaking the page; in production it continues after the response is sent.
+async function persist(ctx, task) {
+    const safe = Promise.resolve(task).catch(() => {});
+    if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(safe);
+    } else {
+        await safe;
+    }
+}
+
+// Adds two diagnostic headers to every product response, visible with `curl -I <url>`:
+//   X-SEO-Worker: rendered | api-404 | api-http-500 | api-timeout | api-network-error | api-bad-json | legacy-301 ...
+//   X-SEO-API-Ms: how long the API calls took (milliseconds), "+retry" if a second attempt was needed
+function finalize(response, reason, result) {
+    const headers = new Headers(response.headers);
+    headers.set('X-SEO-Worker', reason);
+    if (result && typeof result.ms === 'number') {
+        headers.set('X-SEO-API-Ms', String(result.ms) + (result.retried ? '+retry' : ''));
+    }
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function withStatus(response, status, extraHeaders) {
     const headers = new Headers(response.headers);
     headers.set('Cache-Control', 'public, max-age=60');
     headers.delete('Content-Length');
+    for (const [k, v] of Object.entries(extraHeaders || {})) headers.set(k, v);
     return new Response(response.body, { status, headers });
 }
 
+// One quick retry for temporary problems (timeout, network error, 5xx). 4xx answers are final.
 async function loadProduct(path) {
+    let result = await attemptLoad(path, API_TIMEOUT_MS);
+    if (result.status === 0 || result.status >= 500) {
+        const retry = await attemptLoad(path, RETRY_TIMEOUT_MS);
+        retry.ms += result.ms;
+        retry.retried = true;
+        result = retry;
+    }
+    return result;
+}
+
+async function attemptLoad(path, timeoutMs) {
+    const started = Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
         const res = await fetch(API + path, {
             headers: { Accept: 'application/json' },
             signal: controller.signal,
             cf: { cacheTtl: 600, cacheEverything: true },
         });
-        if (res.status === 404) return { status: 404 };
-        if (!res.ok) return { status: res.status };
-        const json = await res.json();
-        return { status: 200, data: json && json.data ? json.data : null };
+        const ms = Date.now() - started;
+        if (res.status === 404) return { status: 404, ms, reason: 'api-404' };
+        if (!res.ok) return { status: res.status, ms, reason: 'api-http-' + res.status };
+        let json;
+        try {
+            json = await res.json();
+        } catch (e) {
+            return { status: 0, ms, reason: 'api-bad-json' };
+        }
+        return { status: 200, ms, reason: 'ok', data: json && json.data ? json.data : null };
     } catch (e) {
-        return { status: 0 };
+        return { status: 0, ms: Date.now() - started, reason: e && e.name === 'AbortError' ? 'api-timeout' : 'api-network-error' };
     } finally {
         clearTimeout(timer);
     }
