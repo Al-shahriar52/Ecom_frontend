@@ -289,6 +289,15 @@ function renderProductHtml(html, product, urlSlug) {
         aggregateRating: Number(product.rating) > 0 && Number(product.numReviews) > 0
             ? { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.numReviews }
             : undefined,
+        review: Array.isArray(product.reviews) && product.reviews.length
+            ? product.reviews.map((r) => ({
+                '@type': 'Review',
+                author: { '@type': 'Person', name: r.author },
+                datePublished: r.datePublished || undefined,
+                reviewBody: r.comment,
+                reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+            }))
+            : undefined,
     };
 
     const headTags = [
