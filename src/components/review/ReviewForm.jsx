@@ -37,7 +37,7 @@ const ReviewForm = ({ productId, onReviewSubmitted }) => {
                     'Content-Type': 'multipart/form-data'
                 }
             });
-            toast.success("Thank you! Your review will be visible after admin approval.");
+            toast.success("Thank you for your review!");
             setRating(0);
             setComment('');
             setFiles(null);

@@ -274,6 +274,16 @@ const ProductDetailPage = () => {
                 "ratingValue": product.rating,
                 "reviewCount": product.numReviews
             }
+        }),
+        // Only real customer reviews. Google penalises invented ones.
+        ...(product.reviews?.length > 0 && {
+            "review": product.reviews.map((r) => ({
+                "@type": "Review",
+                "author": { "@type": "Person", "name": r.author },
+                "datePublished": r.datePublished || undefined,
+                "reviewBody": r.comment,
+                "reviewRating": { "@type": "Rating", "ratingValue": r.rating, "bestRating": 5, "worstRating": 1 }
+            }))
         })
     };
 
